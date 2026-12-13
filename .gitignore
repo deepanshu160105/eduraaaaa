@@ -1,0 +1,30 @@
+# Python virtual environments
+.venv/
+**/backend/.venv/
+venv/
+env/
+
+# Python cache & build files
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & archive junk
+.DS_Store
+**/.DS_Store
+._*
+__MACOSX/
+Thumbs.db
+Desktop.ini
+
+# Environment secrets & local backups
+.env
+.env.*
+!.env.example
+edura-family-backup*.json
+*.log
+
+# IDE / Editor folders
+.vscode/
+.idea/

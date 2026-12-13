@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Edura Kids 🎒 — Learn & Play!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="bg-bubbles" aria-hidden="true">
+  <span>⭐</span><span>🎈</span><span>✨</span><span>🌈</span><span>🎨</span><span>🚀</span><span>🍭</span><span>🌟</span>
+</div>
+
+<!-- ===== HUD (coins + streak) ===== -->
+<header id="hud" class="hud hidden">
+  <div class="hud-nav">
+    <button class="hud-btn" id="hud-back" title="Back">⬅️</button>
+    <button class="hud-btn hud-home" id="hud-home" title="Home">🏠 <span>Home</span></button>
+  </div>
+  <div class="hud-brand" id="hud-avatar-wrap">
+    <span id="hud-avatar">🦄</span>
+    <span id="hud-name">Explorer</span>
+  </div>
+  <div class="hud-stats">
+    <span class="hud-chip" title="Coins">🪙 <b id="hud-coins">0</b></span>
+    <span class="hud-chip" title="Day Streak">🔥 <b id="hud-streak">0</b></span>
+    <button class="hud-btn" id="hud-sfx" title="Toggle Sound Effects">🔊</button>
+    <button class="hud-btn" id="hud-logout" title="Switch user">🚪</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ===== WELCOME / LOGIN ===== -->
+<section class="screen active" id="screen-welcome">
+  <div class="welcome-card">
+    <div class="logo-bounce">🎒</div>
+    <h1 class="brand">Edura <span>Kids</span></h1>
+    <p class="tagline">Learn 📚 • Play 🎮 • Grow 🌱</p>
+
+    <div class="chat-chips auth-tabs">
+      <button class="chip auth-tab active" data-auth="kid">🧒 Kid Login</button>
+      <button class="chip auth-tab" data-auth="parent">👨‍👩‍👧 Parent Login</button>
+    </div>
+
+    <!-- Kid Login & Signup -->
+    <div id="auth-kid-pane">
+      <div id="kid-profiles-wrap" class="hidden">
+        <p class="field-label">Who is playing today? 🎮</p>
+        <div class="kid-profile-grid" id="kid-profile-list"></div>
+        <div id="kid-pin-box" class="pin-box hidden">
+          <p id="kid-pin-prompt">Enter PIN for Kid</p>
+          <div class="pin-row">
+            <input id="inp-login-pin" type="password" inputmode="numeric" maxlength="6" placeholder="4-digit PIN..." />
+            <button class="btn" id="btn-kid-pin-go">🔓 Go!</button>
+            <button class="btn btn-ghost" id="btn-kid-pin-cancel">✖️</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="new-kid-toggle">
+        <button class="chip" id="btn-toggle-new-kid" type="button">➕ Create New Kid Profile</button>
+      </div>
+
+      <div id="kid-signup-box">
+        <label class="field-label" for="inp-name">Kid's Name ⭐</label>
+        <input id="inp-name" type="text" maxlength="14" placeholder="Type your name..." />
+
+        <p class="field-label">Pick your buddy! 🤗</p>
+        <div class="avatar-grid" id="avatar-grid"></div>
+
+        <div class="auth-two-col">
+          <div>
+            <label class="field-label" for="inp-kid-pin">Kid PIN (optional) 🔒</label>
+            <input id="inp-kid-pin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 1234" />
+          </div>
+          <div>
+            <label class="field-label" for="inp-family-code">Family Code (optional) 🏠</label>
+            <input id="inp-family-code" type="text" maxlength="12" placeholder="e.g. KIDO-1234" />
+          </div>
+        </div>
+
+        <div class="welcome-actions">
+          <button class="btn btn-big btn-kid" id="btn-kid">🚀 Start Playing!</button>
+        </div>
+      </div>
+      <p class="draw-note" id="kid-auth-msg"></p>
+    </div>
+
+    <!-- Parent Login & Setup -->
+    <div id="auth-parent-pane" class="hidden">
+      <div id="parent-create-box" class="hidden">
+        <p class="screen-sub">Set up a local Parent account to lock the Parent Dashboard &amp; track your kids!</p>
+        <label class="field-label" for="p-name">Parent Name 👨‍👩‍👧</label>
+        <input id="p-name" type="text" maxlength="20" placeholder="e.g. Mom or Dad" />
+        <label class="field-label" for="p-user">Username 👤</label>
+        <input id="p-user" type="text" maxlength="20" placeholder="e.g. parent" />
+        <label class="field-label" for="p-pass">Password or PIN 🔒</label>
+        <input id="p-pass" type="password" maxlength="24" placeholder="At least 4 characters..." />
+        <div class="welcome-actions">
+          <button class="btn btn-big btn-parent" id="btn-parent-create">✨ Create Parent Account</button>
+        </div>
+      </div>
+
+      <div id="parent-login-box" class="hidden">
+        <p class="screen-sub" id="parent-welcome-back">Sign in to view your kids' progress!</p>
+        <label class="field-label" for="p-login-user">Username 👤</label>
+        <input id="p-login-user" type="text" maxlength="20" placeholder="Parent username..." />
+        <label class="field-label" for="p-login-pass">Password or PIN 🔒</label>
+        <input id="p-login-pass" type="password" maxlength="24" placeholder="Enter password or PIN..." />
+        <div class="welcome-actions">
+          <button class="btn btn-big btn-parent" id="btn-parent-login">🔓 Open Parent Dashboard</button>
+        </div>
+      </div>
+      <p class="draw-note" id="parent-auth-msg"></p>
+    </div>
+
+    <div class="auth-backup-bar">
+      <button class="chip" id="btn-import-welcome" type="button">📂 Restore Family Backup (.json)</button>
+      <input type="file" id="inp-import-file" accept=".json,application/json" class="hidden" />
+    </div>
+  </div>
+</section>
+
+<!-- ===== KID HOME ===== -->
+<section class="screen" id="screen-home">
+  <div class="hero-banner">
+    <h2>Your Adventure Awaits! <span class="wiggle">🚀</span></h2>
+    <p id="home-greeting">Hello, Explorer!</p>
+    <p class="streak-note" id="streak-note"></p>
+  </div>
+  <div class="quests-card" id="daily-quests"></div>
+  <div class="card-grid">
+    <button class="menu-card c1" data-go="games">
+      <span class="menu-emoji">🎮</span><b>Games</b><small>Play Now!</small>
+    </button>
+    <button class="menu-card c2" data-go="lessons">
+      <span class="menu-emoji">📺</span><b>Lessons</b><small>Learn Now!</small>
+    </button>
+    <button class="menu-card c3" data-go="quiz-pick">
+      <span class="menu-emoji">📝</span><b>Quizzes</b><small>Test Yourself!</small>
+    </button>
+    <button class="menu-card c10" data-go="lab">
+      <span class="menu-emoji">📚</span><b>Learning Lab</b><small>Flashcards &amp; Spelling!</small>
+    </button>
+    <button class="menu-card c11" data-go="shop">
+      <span class="menu-emoji">🛍️</span><b>Coin Shop &amp; Pet</b><small>Spend Coins &amp; Pet!</small>
+    </button>
+    <button class="menu-card c4" data-go="achievements">
+      <span class="menu-emoji">🏆</span><b>Achievements</b><small>My Avatars!</small>
+    </button>
+    <button class="menu-card c5" data-go="roadmap">
+      <span class="menu-emoji">🗺️</span><b>Road Map</b><small>My Learning Path!</small>
+    </button>
+    <button class="menu-card c6" data-go="kido">
+      <span class="menu-emoji">🤖</span><b>Ask Kido</b><small>Chat With Me!</small>
+    </button>
+    <button class="menu-card c7" data-go="contests">
+      <span class="menu-emoji">🏁</span><b>Contests</b><small>Beat the Best!</small>
+    </button>
+    <button class="menu-card c8" data-go="draw">
+      <span class="menu-emoji">🎨</span><b>Art Studio</b><small>Draw & Create!</small>
+    </button>
+    <button class="menu-card c9" data-go="battle-setup">
+      <span class="menu-emoji">⚔️</span><b>2-Player Battle</b><small>Challenge a Friend!</small>
+    </button>
+  </div>
+</section>
+
+<!-- ===== GAME ZONE ===== -->
+<section class="screen" id="screen-games">
+  <h2 class="screen-title">Game Zone! 🎮</h2>
+  <p class="screen-sub">Pick a game and start playing!</p>
+  <div class="card-grid">
+    <button class="menu-card c1" data-go="game-math">
+      <span class="menu-emoji">🧮</span><b>Math Pop</b><small>Pop the right answer!</small>
+    </button>
+    <button class="menu-card c2" data-go="game-memory">
+      <span class="menu-emoji">🃏</span><b>Memory Match</b><small>Find the pairs!</small>
+    </button>
+    <button class="menu-card c3" data-go="game-word">
+      <span class="menu-emoji">🔤</span><b>Word Builder</b><small>Unscramble words!</small>
+    </button>
+    <button class="menu-card c4" data-go="game-mathrush">
+      <span class="menu-emoji">⚡</span><b>Math Challenge</b><small>60-second rush!</small>
+    </button>
+    <button class="menu-card c5" data-go="game-gk">
+      <span class="menu-emoji">🌍</span><b>GK Quiz</b><small>Brainy questions!</small>
+    </button>
+    <button class="menu-card c6" data-go="game-pattern">
+      <span class="menu-emoji">🧩</span><b>Pattern Detective</b><small>Finish the pattern!</small>
+    </button>
+    <button class="menu-card c7" data-go="game-odd">
+      <span class="menu-emoji">🔍</span><b>Odd One Out</b><small>Spot what's different!</small>
+    </button>
+    <button class="menu-card c8" data-go="game-simon">
+      <span class="menu-emoji">🔔</span><b>Color Flash</b><small>Repeat the sequence!</small>
+    </button>
+    <button class="menu-card c9" data-go="game-catch">
+      <span class="menu-emoji">⭐</span><b>Star Catcher</b><small>30-second tap rush!</small>
+    </button>
+    <button class="menu-card c10" data-go="game-clock">
+      <span class="menu-emoji">🕐</span><b>Time Teller</b><small>Read the clock!</small>
+    </button>
+    <button class="menu-card c11" data-go="game-fraction">
+      <span class="menu-emoji">🍕</span><b>Fraction Pizza</b><small>Serve pizza slices!</small>
+    </button>
+    <button class="menu-card c12" data-go="game-blaster">
+      <span class="menu-emoji">🚀</span><b>Space Math Blaster</b><small>Fly &amp; blast answers!</small>
+    </button>
+    <button class="menu-card c13" data-go="game-snake">
+      <span class="menu-emoji">🐍</span><b>Word Snake</b><small>Slither &amp; spell words!</small>
+    </button>
+    <button class="menu-card c14" data-go="game-hopper">
+      <span class="menu-emoji">🐸</span><b>River Hopper</b><small>Jump safe lily pads!</small>
+    </button>
+  </div>
+</section>
+
+<!-- ===== MATH POP GAME ===== -->
+<section class="screen" id="screen-game-math">
+  <h2 class="screen-title">Math Pop! 🧮🎈</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="math-round">Round 1/10</span>
+      <span id="math-score">✅ 0</span>
+    </div>
+    <div class="math-question" id="math-question">3 + 4 = ?</div>
+    <div class="math-options" id="math-options"></div>
+    <div class="game-result hidden" id="math-result"></div>
+    <button class="btn btn-big hidden" id="math-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== MEMORY GAME ===== -->
+<section class="screen" id="screen-game-memory">
+  <h2 class="screen-title">Memory Match! 🃏✨</h2>
+  <div class="game-box">
+    <div class="diff-row" id="memory-diff">
+      <button class="chip diff-chip active" data-md="6">🌱 Easy · 6 pairs</button>
+      <button class="chip diff-chip" data-md="8">⭐ Medium · 8 pairs</button>
+      <button class="chip diff-chip" data-md="10">🔥 Hard · 10 pairs</button>
+    </div>
+    <div class="game-meta">
+      <span id="memory-moves">Moves: 0</span>
+      <span id="memory-pairs">Pairs: 0/6</span>
+    </div>
+    <div class="memory-grid" id="memory-grid"></div>
+    <div class="game-result hidden" id="memory-result"></div>
+    <button class="btn btn-big" id="memory-restart">🔁 Shuffle & Restart</button>
+  </div>
+</section>
+
+<!-- ===== WORD BUILDER GAME ===== -->
+<section class="screen" id="screen-game-word">
+  <h2 class="screen-title">Word Builder! 🔤🧩</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="word-round">Word 1/6</span>
+      <span id="word-score">✅ 0</span>
+    </div>
+    <div class="word-hint" id="word-hint">🐱</div>
+    <div class="word-scramble" id="word-scramble">TAC</div>
+    <input id="word-input" type="text" placeholder="Type the word..." autocomplete="off" />
+    <div class="word-actions">
+      <button class="btn" id="word-check">✅ Check</button>
+      <button class="btn btn-ghost" id="word-skip">⏭️ Skip</button>
+    </div>
+    <div class="word-feedback" id="word-feedback"></div>
+    <div class="game-result hidden" id="word-result"></div>
+    <button class="btn btn-big hidden" id="word-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== LESSONS ===== -->
+<section class="screen" id="screen-lessons">
+  <h2 class="screen-title">Video & Story Lessons 📺</h2>
+  <p class="screen-sub">Tap a lesson to start learning!</p>
+  <div class="card-grid" id="lesson-grid"></div>
+
+  <h3 class="section-label">🎬 Watch Videos</h3>
+  <div class="video-search-row">
+    <input id="video-search" type="text" placeholder="Search a topic... e.g. dinosaurs 🦖" autocomplete="off" />
+    <button class="btn" id="video-search-btn">🔍</button>
+  </div>
+  <div class="chat-chips" id="video-topic-chips">
+    <button class="chip" data-vq="solar system">🪐 Planets</button>
+    <button class="chip" data-vq="addition songs">➕ Addition</button>
+    <button class="chip" data-vq="phonics song">🔤 Phonics</button>
+    <button class="chip" data-vq="animals facts">🐘 Animals</button>
+    <button class="chip" data-vq="water cycle">💧 Water Cycle</button>
+  </div>
+  <div class="video-grid" id="video-grid"></div>
+</section>
+
+<!-- ===== LESSON VIEWER ===== -->
+<section class="screen" id="screen-lesson-view">
+  <h2 class="screen-title" id="lesson-title">Lesson</h2>
+  <div class="lesson-card">
+    <div class="speak-row">
+      <button class="btn btn-ghost btn-sm" id="lesson-speak">🔊 Read Aloud</button>
+    </div>
+    <div class="lesson-slide" id="lesson-slide"></div>
+    <div class="lesson-nav" id="lesson-nav">
+      <button class="btn btn-ghost" id="lesson-prev">⬅️ Back</button>
+      <span id="lesson-progress">1/4</span>
+      <button class="btn" id="lesson-next">Next ➡️</button>
+    </div>
+    <div id="lesson-quiz-wrap" class="hidden">
+      <div class="game-meta">
+        <span id="lquiz-progress">Story Check 1/3</span>
+        <span id="lquiz-score">✅ 0</span>
+      </div>
+      <div class="quiz-question" id="lquiz-question"></div>
+      <div class="quiz-options" id="lquiz-options"></div>
+      <div class="game-result hidden" id="lquiz-result"></div>
+      <button class="btn btn-big hidden" id="lquiz-done">🎉 Back to Lessons</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUIZ PICK ===== -->
+<section class="screen" id="screen-quiz-pick">
+  <h2 class="screen-title">Quiz Time! 📝</h2>
+  <p class="screen-sub">Choose a subject — every correct answer earns 🪙 coins!</p>
+  <div class="card-grid" id="quiz-subject-grid"></div>
+</section>
+
+<!-- ===== QUIZ PLAY ===== -->
+<section class="screen" id="screen-quiz-play">
+  <h2 class="screen-title" id="quiz-title">Quiz</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="quiz-progress">Q 1/5</span>
+      <span class="adapt-pill" id="quiz-level-pill">🌱 Easy</span>
+      <button class="chip" id="quiz-speak" type="button">🔊 Read</button>
+      <span id="quiz-score">✅ 0</span>
+    </div>
+    <div class="quiz-question" id="quiz-question">Question?</div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="word-feedback" id="quiz-adapt-note"></div>
+    <div class="game-result hidden" id="quiz-result"></div>
+    <div class="quiz-end-actions hidden" id="quiz-end-actions">
+      <button class="btn btn-big" id="quiz-again">🔁 Try Again</button>
+      <button class="btn btn-big btn-ghost" data-go="quiz-pick">📚 More Quizzes</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACHIEVEMENTS ===== -->
+<section class="screen" id="screen-achievements">
+  <h2 class="screen-title">My Achievements 🏆</h2>
+  <div class="rank-card" id="rank-card"></div>
+  <div class="cert-cta">
+    <button class="btn btn-big" id="btn-cert">🎓 View &amp; Print Certificate</button>
+  </div>
+  <h3 class="section-label">🎖️ Subject Avatars</h3>
+  <div class="card-grid" id="badge-grid"></div>
+  <h3 class="section-label">🏅 Fun Badges</h3>
+  <div class="card-grid" id="fun-badge-grid"></div>
+</section>
+
+<!-- ===== ROADMAP ===== -->
+<section class="screen" id="screen-roadmap">
+  <h2 class="screen-title">My Learning Road Map 🗺️</h2>
+  <p class="screen-sub">Kido the robot 🤖 studied your quiz scores and made this path just for you!</p>
+  <div class="mastery-card" id="roadmap-mastery"></div>
+  <div class="roadmap" id="roadmap-steps"></div>
+</section>
+
+<!-- ===== ASK KIDO (CHATBOT) ===== -->
+<section class="screen" id="screen-kido">
+  <h2 class="screen-title">Ask Kido 🤖</h2>
+  <div class="chat-box">
+    <div class="chat-chips kido-modes">
+      <button class="chip kido-mode-btn active" data-kmode="chat">💬 Chat Mode</button>
+      <button class="chip kido-mode-btn" data-kmode="hint">🎓 Homework Hint Mode</button>
+    </div>
+    <p class="screen-sub" id="kido-mode-desc" style="margin:6px 0 10px;font-size:.92rem">Ask anything — Kido answers with fun facts &amp; videos!</p>
+    <div class="chat-log" id="chat-log"></div>
+    <div class="chat-input-row">
+      <input id="chat-input" type="text" placeholder="Ask me anything... 💬" autocomplete="off" />
+      <button class="btn" id="chat-send">📨</button>
+    </div>
+    <div class="chat-chips">
+      <button class="chip" data-chat="Tell me a fun fact!">✨ Fun fact</button>
+      <button class="chip" data-chat="Tell me a joke">😂 Joke</button>
+      <button class="chip" data-chat="How are my scores?">📊 My scores</button>
+      <button class="chip" data-chat="Help me solve 8 + 6">🎓 Hint: 8 + 6</button>
+      <button class="chip" data-chat="Show me a video about space">🎬 Space video</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTEST ARENA ===== -->
+<section class="screen" id="screen-contests">
+  <h2 class="screen-title">Contest Arena 🏁</h2>
+  <p class="screen-sub">Beat the clock, climb the leaderboard, become the champion! 👑</p>
+  <div class="contest-grid">
+    <div class="contest-card daily">
+      <span class="contest-emoji">🌞</span>
+      <b>Daily Challenge</b>
+      <small id="daily-status">8 questions · 15s each · new every day!</small>
+      <button class="btn btn-big" id="btn-daily">▶️ Play Today's Challenge</button>
+    </div>
+    <div class="contest-card weekly">
+      <span class="contest-emoji">🏆</span>
+      <b>Weekly Championship</b>
+      <small id="weekly-status">12 questions · 12s each · new every week!</small>
+      <button class="btn btn-big" id="btn-weekly">▶️ Play This Week's Contest</button>
+    </div>
+  </div>
+  <h3 class="section-label">🏆 Leaderboard — Winners & Players</h3>
+  <div class="chat-chips lb-tabs">
+    <button class="chip lb-tab active" data-lb="daily">🌞 Today</button>
+    <button class="chip lb-tab" data-lb="weekly">📅 This Week</button>
+  </div>
+  <div class="lb-box" id="lb-box"></div>
+</section>
+
+<!-- ===== CONTEST PLAY ===== -->
+<section class="screen" id="screen-contest-play">
+  <h2 class="screen-title" id="contest-title">Daily Challenge 🌞</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="contest-progress">Q 1/8</span>
+      <span id="contest-points">⭐ 0</span>
+    </div>
+    <div class="timer-bar" id="contest-timerbar"><div class="timer-fill" id="contest-timer"></div></div>
+    <div class="quiz-question" id="contest-question"></div>
+    <div class="quiz-options" id="contest-options"></div>
+    <div class="game-result hidden" id="contest-result"></div>
+    <div class="quiz-end-actions hidden" id="contest-end">
+      <button class="btn btn-big" id="contest-again">🔁 Play Again</button>
+      <button class="btn btn-big btn-ghost" data-go="contests">🏆 Leaderboard</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MATH CHALLENGE (timed rush) ===== -->
+<section class="screen" id="screen-game-mathrush">
+  <h2 class="screen-title">Math Challenge! ⚡🧮</h2>
+  <div class="game-box">
+    <div id="rush-setup">
+      <p class="screen-sub">How many can you solve in 60 seconds?</p>
+      <div class="diff-row">
+        <button class="btn diff-btn" data-rd="easy">🌱 Easy</button>
+        <button class="btn diff-btn" data-rd="medium">⭐ Medium</button>
+        <button class="btn diff-btn" data-rd="hard">🔥 Hard</button>
+      </div>
+    </div>
+    <div id="rush-play" class="hidden">
+      <div class="game-meta">
+        <span id="rush-time">⏰ 60s</span>
+        <span id="rush-combo"></span>
+        <span id="rush-score">✅ 0</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="rush-timer"></div></div>
+      <div class="math-question" id="rush-question"></div>
+      <div class="math-options" id="rush-options"></div>
+    </div>
+    <div class="game-result hidden" id="rush-result"></div>
+    <button class="btn btn-big hidden" id="rush-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== GK QUIZ GAME ===== -->
+<section class="screen" id="screen-game-gk">
+  <h2 class="screen-title">GK Quiz! 🌍🧠</h2>
+  <div class="game-box">
+    <div id="gk-setup">
+      <p class="screen-sub">Pick your difficulty — 8 questions, 12 seconds each!</p>
+      <div class="diff-row">
+        <button class="btn diff-btn" data-gd="easy">🌱 Easy</button>
+        <button class="btn diff-btn" data-gd="medium">⭐ Medium</button>
+        <button class="btn diff-btn" data-gd="hard">🔥 Hard</button>
+      </div>
+    </div>
+    <div id="gk-play" class="hidden">
+      <div class="game-meta">
+        <span id="gk-progress">Q 1/8</span>
+        <span id="gk-score">✅ 0</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="gk-timer"></div></div>
+      <div class="quiz-question" id="gk-question"></div>
+      <div class="quiz-options" id="gk-options"></div>
+    </div>
+    <div class="game-result hidden" id="gk-result"></div>
+    <button class="btn btn-big hidden" id="gk-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== PATTERN DETECTIVE GAME ===== -->
+<section class="screen" id="screen-game-pattern">
+  <h2 class="screen-title">Pattern Detective! 🧩🔎</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="pat-round">Round 1/8</span>
+      <span id="pat-score">✅ 0</span>
+    </div>
+    <p class="screen-sub">What comes next in the pattern?</p>
+    <div class="pattern-row" id="pat-seq"></div>
+    <div class="math-options" id="pat-options"></div>
+    <div class="word-feedback" id="pat-feedback"></div>
+    <div class="game-result hidden" id="pat-result"></div>
+    <button class="btn btn-big hidden" id="pat-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== ODD ONE OUT GAME ===== -->
+<section class="screen" id="screen-game-odd">
+  <h2 class="screen-title">Odd One Out! 🔍✨</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="odd-round">Round 1/8</span>
+      <span id="odd-score">✅ 0</span>
+    </div>
+    <p class="screen-sub">Tap the ONE that doesn't belong!</p>
+    <div class="odd-grid" id="odd-options"></div>
+    <div class="word-feedback" id="odd-feedback"></div>
+    <div class="game-result hidden" id="odd-result"></div>
+    <button class="btn btn-big hidden" id="odd-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== COLOR FLASH (SIMON) GAME ===== -->
+<section class="screen" id="screen-game-simon">
+  <h2 class="screen-title">Color Flash! 🔔🌈</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="simon-level">Level 1</span>
+      <span id="simon-best">🏆 Best: 0</span>
+    </div>
+    <div class="simon-status" id="simon-status">Press Start and watch the colors!</div>
+    <div class="simon-grid" id="simon-grid">
+      <button class="simon-pad sp-red" data-sp="0" disabled>❤️</button>
+      <button class="simon-pad sp-green" data-sp="1" disabled>🍀</button>
+      <button class="simon-pad sp-blue" data-sp="2" disabled>💎</button>
+      <button class="simon-pad sp-yellow" data-sp="3" disabled>🌟</button>
+    </div>
+    <div class="game-result hidden" id="simon-result"></div>
+    <button class="btn btn-big" id="simon-start">▶️ Start Game</button>
+  </div>
+</section>
+
+<!-- ===== STAR CATCHER GAME ===== -->
+<section class="screen" id="screen-game-catch">
+  <h2 class="screen-title">Star Catcher! ⭐☄️</h2>
+  <div class="game-box">
+    <div id="catch-setup">
+      <p class="screen-sub">Tap ⭐ (+1), 🪙 (+2), 🌟 (+3) — avoid 💣 (−2) in 30s!</p>
+      <div class="diff-row">
+        <button class="btn diff-btn" data-cd="easy">🌱 Chill</button>
+        <button class="btn diff-btn" data-cd="medium">⭐ Normal</button>
+        <button class="btn diff-btn" data-cd="hard">🔥 Speedy</button>
+      </div>
+    </div>
+    <div id="catch-play" class="hidden">
+      <div class="game-meta">
+        <span id="catch-time">⏰ 30s</span>
+        <span id="catch-score">⭐ 0</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="catch-timer"></div></div>
+      <div class="catch-grid" id="catch-grid"></div>
+    </div>
+    <div class="game-result hidden" id="catch-result"></div>
+    <button class="btn btn-big hidden" id="catch-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== TIME TELLER GAME ===== -->
+<section class="screen" id="screen-game-clock">
+  <h2 class="screen-title">Time Teller! 🕐⏰</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="clock-round">Round 1/8</span>
+      <span id="clock-score">✅ 0</span>
+    </div>
+    <p class="screen-sub">What time does the clock show?</p>
+    <div class="clock-wrap" id="clock-wrap"></div>
+    <div class="math-options" id="clock-options"></div>
+    <div class="game-result hidden" id="clock-result"></div>
+    <button class="btn btn-big hidden" id="clock-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== FRACTION PIZZA GAME ===== -->
+<section class="screen" id="screen-game-fraction">
+  <h2 class="screen-title">Fraction Pizza! 🍕🔪</h2>
+  <div class="game-box">
+    <div class="game-meta">
+      <span id="frac-round">Round 1/8</span>
+      <span id="frac-score">✅ 0</span>
+    </div>
+    <div class="math-question" id="frac-prompt">Serve 1/2 of the pizza!</div>
+    <p class="screen-sub" id="frac-picked">Selected: 0 slices</p>
+    <div class="pizza-wrap" id="pizza-wrap"></div>
+    <div class="word-actions">
+      <button class="btn btn-big" id="frac-serve">🍽️ Serve Pizza!</button>
+    </div>
+    <div class="word-feedback" id="frac-feedback"></div>
+    <div class="game-result hidden" id="frac-result"></div>
+    <button class="btn btn-big hidden" id="frac-restart">🔁 Play Again</button>
+  </div>
+</section>
+
+<!-- ===== SPACE MATH BLASTER (CANVAS SHOOTER) ===== -->
+<section class="screen" id="screen-game-blaster">
+  <h2 class="screen-title">Space Math Blaster! 🚀💥</h2>
+  <div class="game-box arcade-box">
+    <div class="game-meta">
+      <span id="blast-lives">❤️❤️❤️</span>
+      <span id="blast-target" class="adapt-pill">Target: 6 + 4 = ?</span>
+      <span id="blast-score">⭐ 0</span>
+    </div>
+    <p class="screen-sub" style="margin-bottom:8px">Move with <b>⬅️ ➡️</b> (or drag) and press <b>Space</b> (or tap) to blast the right asteroid!</p>
+    <canvas id="blaster-canvas" class="arcade-canvas" width="520" height="400"></canvas>
+    <div class="arcade-controls">
+      <button class="btn btn-ghost" id="blast-left">⬅️</button>
+      <button class="btn btn-kid" id="blast-fire">🔥 FIRE!</button>
+      <button class="btn btn-ghost" id="blast-right">➡️</button>
+    </div>
+    <div class="game-result hidden" id="blast-result"></div>
+    <button class="btn btn-big hidden" id="blast-restart">🔁 Launch Again</button>
+  </div>
+</section>
+
+<!-- ===== WORD SNAKE (CANVAS SPELLING ARCADE) ===== -->
+<section class="screen" id="screen-game-snake">
+  <h2 class="screen-title">Word Snake! 🐍🍎</h2>
+  <div class="game-box arcade-box">
+    <div class="game-meta">
+      <span id="snake-lives">❤️❤️❤️</span>
+      <span id="snake-word" class="adapt-pill">🐱 _ _ _</span>
+      <span id="snake-score">⭐ 0</span>
+    </div>
+    <p class="screen-sub" style="margin-bottom:8px">Use <b>Arrow Keys</b> / <b>WASD</b> or D-Pad to eat letters in order!</p>
+    <canvas id="snake-canvas" class="arcade-canvas" width="440" height="440"></canvas>
+    <div class="dpad" id="snake-dpad">
+      <span></span><button class="btn btn-ghost" data-sdir="up">⬆️</button><span></span>
+      <button class="btn btn-ghost" data-sdir="left">⬅️</button>
+      <button class="btn btn-ghost" data-sdir="down">⬇️</button>
+      <button class="btn btn-ghost" data-sdir="right">➡️</button>
+    </div>
+    <div class="game-result hidden" id="snake-result"></div>
+    <button class="btn btn-big hidden" id="snake-restart">🔁 Slither Again</button>
+  </div>
+</section>
+
+<!-- ===== RIVER HOPPER (FROGGER MATH & LETTERS) ===== -->
+<section class="screen" id="screen-game-hopper">
+  <h2 class="screen-title">River Hopper! 🐸🌊</h2>
+  <div class="game-box arcade-box">
+    <div class="game-meta">
+      <span id="hop-lives">❤️❤️❤️</span>
+      <span id="hop-rule" class="adapt-pill">Hop on EVEN numbers!</span>
+      <span id="hop-score">🏆 0</span>
+    </div>
+    <p class="screen-sub" style="margin-bottom:8px">Jump across moving lily pads with <b>Arrow Keys</b> or D-Pad to reach the 👑!</p>
+    <canvas id="hopper-canvas" class="arcade-canvas" width="480" height="420"></canvas>
+    <div class="dpad" id="hop-dpad">
+      <span></span><button class="btn btn-ghost" data-hdir="up">⬆️</button><span></span>
+      <button class="btn btn-ghost" data-hdir="left">⬅️</button>
+      <button class="btn btn-ghost" data-hdir="down">⬇️</button>
+      <button class="btn btn-ghost" data-hdir="right">➡️</button>
+    </div>
+    <div class="game-result hidden" id="hop-result"></div>
+    <button class="btn btn-big hidden" id="hop-restart">🔁 Hop Again</button>
+  </div>
+</section>
+
+<!-- ===== ART STUDIO (drawing canvas) ===== -->
+<section class="screen" id="screen-draw">
+  <h2 class="screen-title">Art Studio 🎨</h2>
+  <p class="screen-sub">Draw anything you can imagine — with your mouse or finger!</p>
+  <div class="draw-box">
+    <div class="draw-toolbar">
+      <div class="swatches" id="swatches"></div>
+      <div class="draw-tools">
+        <div class="sizes" id="sizes"></div>
+        <button class="tool-btn" id="tool-eraser" title="Eraser">🧽</button>
+        <button class="tool-btn" id="tool-undo" title="Undo">↩️</button>
+        <button class="tool-btn" id="tool-clear" title="Clear all">🗑️</button>
+        <button class="tool-btn" id="tool-save" title="Save to gallery">💾</button>
+        <button class="tool-btn" id="tool-download" title="Download picture">⬇️</button>
+      </div>
+    </div>
+    <div class="sticker-bar hidden" id="sticker-bar"></div>
+    <div class="canvas-wrap"><canvas id="draw-canvas"></canvas></div>
+    <p class="draw-note" id="draw-note"></p>
+  </div>
+  <h3 class="section-label">🖼️ My Gallery</h3>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</section>
+
+<!-- ===== 2-PLAYER BATTLE SETUP ===== -->
+<section class="screen" id="screen-battle-setup">
+  <h2 class="screen-title">2-Player Battle! ⚔️</h2>
+  <p class="screen-sub">Two players, one screen — who will win?</p>
+  <div class="battle-setup-grid">
+    <div class="player-card pc1">
+      <b>🔵 Player 1</b>
+      <input id="bp1-name" type="text" maxlength="12" placeholder="Name..." value="Player 1" />
+      <div class="avatar-grid mini" id="bp1-avatars"></div>
+    </div>
+    <div class="vs-badge">VS</div>
+    <div class="player-card pc2">
+      <b>🔴 Player 2</b>
+      <input id="bp2-name" type="text" maxlength="12" placeholder="Name..." value="Player 2" />
+      <div class="avatar-grid mini" id="bp2-avatars"></div>
+    </div>
+  </div>
+  <div class="chat-chips battle-mode-row">
+    <button class="chip mode-chip active" data-bm="quiz">⚡ Quiz Battle</button>
+    <button class="chip mode-chip" data-bm="math">🧮 Math Battle</button>
+  </div>
+  <div class="battle-start-row">
+    <button class="btn btn-big" id="battle-start">🚀 Start Battle!</button>
+  </div>
+</section>
+
+<!-- ===== 2-PLAYER BATTLE PLAY ===== -->
+<section class="screen" id="screen-battle-play">
+  <h2 class="screen-title">Battle Arena ⚔️</h2>
+  <div class="battle-head">
+    <div class="battle-player bp1" id="bhead-1">
+      <span class="b-av">🦖</span><b class="b-name">Player 1</b><span class="b-score">0</span>
+    </div>
+    <div class="battle-vs">⚔️</div>
+    <div class="battle-player bp2" id="bhead-2">
+      <span class="b-av">🐯</span><b class="b-name">Player 2</b><span class="b-score">0</span>
+    </div>
+  </div>
+  <div class="score-bars"><div class="bar bar1" id="bar-1"></div><div class="bar bar2" id="bar-2"></div></div>
+  <div class="game-box">
+    <div class="turn-banner" id="turn-banner"></div>
+    <div class="game-meta">
+      <span id="battle-progress">Question 1/10</span>
+      <span id="battle-time">⏰ 10s</span>
+    </div>
+    <div class="timer-bar" id="battle-timerbar"><div class="timer-fill" id="battle-timer"></div></div>
+    <div class="quiz-question" id="battle-question"></div>
+    <div class="quiz-options" id="battle-options"></div>
+    <div class="game-result hidden" id="battle-result"></div>
+    <div class="quiz-end-actions hidden" id="battle-end">
+      <button class="btn btn-big" id="battle-again">🔁 Rematch</button>
+      <button class="btn btn-big btn-ghost" data-go="battle-setup">⚙️ New Players</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COIN SHOP & VIRTUAL PET ===== -->
+<section class="screen" id="screen-shop">
+  <h2 class="screen-title">Coin Shop &amp; Pet Buddy 🛍️🐾</h2>
+  <p class="screen-sub">Spend your hard-earned 🪙 coins on a pet, avatars, themes, and stickers!</p>
+
+  <h3 class="section-label">🐾 My Pet Buddy</h3>
+  <div class="pet-stage" id="pet-stage"></div>
+
+  <h3 class="section-label">🦸 Rare Avatars</h3>
+  <div class="shop-grid" id="shop-avatars"></div>
+
+  <h3 class="section-label">🎨 App Color Themes</h3>
+  <div class="shop-grid" id="shop-themes"></div>
+
+  <h3 class="section-label">✨ Art Studio Extras</h3>
+  <div class="shop-grid" id="shop-extras"></div>
+</section>
+
+<!-- ===== LEARNING LAB (FLASHCARDS & SPELLING BEE) ===== -->
+<section class="screen" id="screen-lab">
+  <h2 class="screen-title">Learning Lab 📚🐝</h2>
+  <p class="screen-sub">Flip flashcards to learn cool facts, or test your ears in the Spelling Bee!</p>
+  <div class="chat-chips lab-tabs">
+    <button class="chip lab-tab active" data-lab="cards">🃏 Flashcards</button>
+    <button class="chip lab-tab" data-lab="spell">🐝 Spelling Bee</button>
+    <button class="chip lab-tab" data-lab="trace">✍️ Tracing &amp; Phonics</button>
+  </div>
+
+  <div id="lab-cards-pane" class="lab-pane">
+    <div class="chat-chips lab-cats" id="fc-cats"></div>
+    <div class="flashcard-wrap">
+      <div class="flashcard" id="flashcard">
+        <div class="fc-face fc-front">
+          <span class="fc-cat" id="fc-cat">Animals</span>
+          <div class="fc-emoji" id="fc-emoji">🐘</div>
+          <b class="fc-word" id="fc-word">Elephant</b>
+          <small>Tap card to flip! 🔄</small>
+        </div>
+        <div class="fc-face fc-back">
+          <b id="fc-word-back">Elephant</b>
+          <p id="fc-fact">Fact goes here</p>
+        </div>
+      </div>
+    </div>
+    <div class="lab-controls">
+      <button class="btn btn-ghost" id="fc-prev">⬅️ Prev</button>
+      <button class="btn btn-ghost" id="fc-speak">🔊 Hear It</button>
+      <span id="fc-progress">1/12</span>
+      <button class="btn" id="fc-next">Next ➡️</button>
+    </div>
+  </div>
+
+  <div id="lab-spell-pane" class="lab-pane hidden">
+    <div class="game-box">
+      <div class="game-meta">
+        <span id="spell-round">Word 1/6</span>
+        <span id="spell-score">✅ 0</span>
+      </div>
+      <div class="word-hint" id="spell-emoji">🐱</div>
+      <p class="screen-sub" id="spell-clue">A furry pet that says meow</p>
+      <div class="spell-hear-row">
+        <button class="btn" id="spell-hear">🔊 Hear Word</button>
+      </div>
+      <div class="spell-answer" id="spell-answer"></div>
+      <div class="spell-tiles" id="spell-tiles"></div>
+      <div class="word-actions">
+        <button class="btn btn-ghost" id="spell-clear">↩️ Clear</button>
+        <button class="btn" id="spell-check">✅ Check</button>
+        <button class="btn btn-ghost" id="spell-skip">⏭️ Skip</button>
+      </div>
+      <div class="word-feedback" id="spell-feedback"></div>
+      <div class="game-result hidden" id="spell-result"></div>
+      <button class="btn btn-big hidden" id="spell-restart">🔁 Play Again</button>
+    </div>
+  </div>
+
+  <div id="lab-trace-pane" class="lab-pane hidden">
+    <div class="game-box trace-box">
+      <div class="chat-chips trace-chars" id="trace-chars"></div>
+      <div class="trace-phonics" id="trace-phonics">
+        <span id="trace-emoji" class="odd-emoji">🍎</span>
+        <div>
+          <b id="trace-label">A — Apple</b>
+          <small id="trace-sound">A says ah, like Apple!</small>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="trace-speak" type="button">🔊 Hear Phonics</button>
+      </div>
+      <div class="trace-canvas-wrap">
+        <canvas id="trace-canvas" width="360" height="320"></canvas>
+      </div>
+      <div class="word-actions">
+        <button class="btn btn-ghost" id="trace-clear">🧹 Clear</button>
+        <button class="btn" id="trace-check">✅ Check Tracing</button>
+      </div>
+      <div class="word-feedback" id="trace-feedback"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PARENT DASHBOARD ===== -->
+<section class="screen" id="screen-parent">
+  <h2 class="screen-title">Parent Dashboard 👨‍👩‍👧📊</h2>
+  <p class="screen-sub" id="parent-sub">Your child's learning progress</p>
+  <div class="family-bar" id="parent-family-bar"></div>
+  <div class="stat-row" id="parent-stats"></div>
+  <h3 class="section-label">📅 Weekly Progress Summary</h3>
+  <div class="weekly-card" id="weekly-summary"></div>
+  <div class="cert-cta">
+    <button class="btn btn-big" id="parent-cert-btn">🎓 View &amp; Print Child's Certificate</button>
+  </div>
+  <h3 class="section-label">📚 Subject-wise Average Scores</h3>
+  <div class="ring-grid" id="ring-grid"></div>
+  <h3 class="section-label">🧠 Adaptive Skill Mastery</h3>
+  <div class="mastery-card" id="parent-mastery"></div>
+  <h3 class="section-label">📝 Parent's Custom Quiz Maker</h3>
+  <div class="custom-quiz-box" id="custom-quiz-maker">
+    <p class="screen-sub">Create your own practice questions — they appear in <b>Quiz Time!</b> for your child.</p>
+    <div class="cq-form">
+      <input id="cq-q" type="text" placeholder="Question (e.g. What is 6 × 7?)" maxlength="120" />
+      <div class="cq-opts-grid">
+        <input id="cq-o0" type="text" placeholder="Option A" maxlength="40" />
+        <input id="cq-o1" type="text" placeholder="Option B" maxlength="40" />
+        <input id="cq-o2" type="text" placeholder="Option C" maxlength="40" />
+        <input id="cq-o3" type="text" placeholder="Option D" maxlength="40" />
+      </div>
+      <div class="cq-actions">
+        <label>Correct answer:
+          <select id="cq-a">
+            <option value="0">Option A</option>
+            <option value="1">Option B</option>
+            <option value="2">Option C</option>
+            <option value="3">Option D</option>
+          </select>
+        </label>
+        <button class="btn" id="cq-add">➕ Add Question</button>
+      </div>
+    </div>
+    <ul class="cq-list" id="cq-list"></ul>
+  </div>
+  <h3 class="section-label">🗺️ AI Learning Road Map</h3>
+  <div class="roadmap compact" id="parent-roadmap"></div>
+  <h3 class="section-label">🕒 Recent Activity</h3>
+  <ul class="activity-list" id="activity-list"></ul>
+</section>
+
+</main>
+
+<!-- certificate modal -->
+<div class="video-modal hidden" id="cert-modal">
+  <div class="video-modal-box cert-modal-box">
+    <div class="video-modal-head">
+      <b>🎓 Certificate of Achievement</b>
+      <button class="hud-btn" id="cert-close" title="Close">❌</button>
+    </div>
+    <div class="cert-preview-wrap">
+      <canvas id="cert-canvas" width="900" height="620"></canvas>
+    </div>
+    <div class="cert-modal-actions">
+      <button class="btn" id="cert-download">⬇️ Download PNG</button>
+      <button class="btn btn-ghost" id="cert-print">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- in-site video player -->
+<div class="video-modal hidden" id="video-modal">
+  <div class="video-modal-box">
+    <div class="video-modal-head">
+      <b id="video-modal-title">Video</b>
+      <button class="hud-btn" id="video-close" title="Close">❌</button>
+    </div>
+    <div class="video-frame-wrap">
+      <iframe id="video-frame" title="Video player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- confetti layer -->
+<div id="confetti-layer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/features.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/major.js"></script>
+<script src="js/arcade.js"></script>
+</body>
+</html>
